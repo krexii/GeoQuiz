@@ -1,0 +1,209 @@
+# === Cursor Project Rules: GEO QUIZ (React + Leaflet + Express) ===
+# Version: 1.0 – 2026-01-27
+
+## === PROJECT GOAL ===
+Sukurti interaktyvią žemėlapių viktoriną (Geo Quiz) su šiomis funkcijomis:
+- Žemėlapis: Leaflet + OpenStreetMap plytelės
+- Frontend: React + TypeScript + Vite
+- Backend: Express API (Node.js), viename repo
+- Klausimai su geografiniu tikrinimu (taškas / poligonas)
+- Admin režimas klausimams kurti ir taisyti
+- Quiz režimas mokiniams: spėja vietą ant žemėlapio
+- Atsakymas teisingas → 1 taškas, neteisingas → 0
+- Palaikomos geometrijos:
+  - Taškas (lat, lng, radiusKm)
+  - Poligonas (kontūrai)
+- Duomenys laikomi JSON faile: /data/questions.json
+- Režimai: "quiz" ir "admin"
+
+## === GEOGRAPHICAL QUESTION SET REQUIREMENTS ===
+Sistema privalo turėti iš anksto sugeneruotus klausimus:
+### AFRIKA – 20 klausimų *kiekvienai grupei*
+1. Kalnai ir kalnynai – 20
+2. Upės ir ežerai – 20
+3. Vandenynai, jūros ir jų dalys – 20
+4. Salos ir pusiasaliai – 20
+5. Valstybės ir jų sostinės – 20
+
+### PIETŲ AMERIKA – 20 klausimų *kiekvienai grupei*
+1. Kalnai ir kalnynai – 20
+2. Upės ir ežerai – 20
+3. Vandenynai, jūros ir jų dalys – 20
+4. Salos ir pusiasaliai – 20
+5. Valstybės ir jų sostinės – 20
+
+Total: **200 Afrikos klausimų + 200 Pietų Amerikos = 400 klausimų**  
+Klausimai turi turėti apytiksles, pakankamai tikslias geografines koordinates.
+
+## === DATA MODEL RULES ===
+Kiekvienas klausimas turi struktūrą:
+
+{
+  "id": "string",
+  "continent": "africa" | "south-america",
+  "category": "mountains" | "rivers-lakes" | "oceans-seas" | "islands-peninsulas" | "countries-capitals",
+  "title": "string",
+  "geometry": {
+    "kind": "point" | "polygon",
+    // for point:
+    "lat": number,
+    "lng": number,
+    "radiusKm": number,
+    // for polygon:
+    "coordinates": [ [lat, lng], ... ]
+  }
+}
+
+- `radiusKm` turi būti adekvatus (50–400 km priklausomai nuo objekto masto)
+- polygon koordinatės gali būti supaprastintos
+
+### Example minimal
+{
+  "id": "afr-mnt-kilimanjaro",
+  "continent": "africa",
+  "category": "mountains",
+  "title": "Pažymėk Kilimandžaro kalną",
+  "geometry": {
+    "kind": "point",
+    "lat": -3.076,
+    "lng": 37.353,
+    "radiusKm": 70
+  }
+}
+
+---
+
+## === BACKEND RULES ===
+
+Backend = Express serveris:
+- Failas: /index.js
+- Naudoja express.static() Vite buildui
+- Serviruoja API iš /api/... endpointų
+
+### API endpoints REQUIRED:
+GET /api/questions → grąžinti visą sąrašą  
+GET /api/questions/:id → vieną elementą  
+POST /api/questions → kurti klausimą  
+PUT /api/questions/:id → atnaujinti  
+DELETE /api/questions/:id → trinti  
+POST /api/answer → patikrinti atsakymą
+
+### Answer API response:
+{
+  "correct": boolean,
+  "score": 0 | 1,
+  "distanceKm": number | undefined,
+  "inside": boolean | undefined,
+  "geometryType": "point" | "polygon"
+}
+
+### Geometry logic:
+- If point → compute haversine distance
+- If polygon → pointInPolygon (ray-casting)
+
+---
+
+## === FRONTEND RULES ===
+
+### Required components:
+
+/src/components/Map.tsx  
+- Leaflet žemėlapis
+- Rodo spėjimą
+- Rodo teisingo atsakymo poligoną arba circle
+- Naudoja OSM tile layer
+
+/src/components/QuizCard.tsx  
+- Rodo klausimą
+- Rodo Map komponentą
+- Tikrina atsakymą per POST /api/answer
+- Mygtukai: „Tikrinti", „Tęsti"
+
+/src/components/AdminForm.tsx  
+- Forma klausimams kurti
+- Palaiko point/polygon įvedimą
+- Galima CSV/JSON import/export (jei paprašoma)
+
+/src/components/Scoreboard.tsx  
+- Rodo progresą ir taškus
+
+### App.tsx
+- Valdo režimą quiz/admin
+- Laiko būseną: klausimai, score, index
+
+---
+
+## === FILE STRUCTURE RULES ===
+
+Projektas turi būti taip struktūruojamas:
+
+/
+  .cursorrules
+  package.json
+  vite.config.ts
+  tsconfig.json
+  index.js
+  /data
+    questions.json
+  /src
+    main.tsx
+    App.tsx
+    types.ts
+    /lib
+      geo.ts
+    /components
+      Map.tsx
+      QuizCard.tsx
+      AdminForm.tsx
+      Scoreboard.tsx
+
+---
+
+## === VITE BUILD RULES ===
+Vite build turi eiti į /dist  
+Express turi serviruoti /dist kaip statinį frontendą.
+
+---
+
+## === LEAFLET RULES ===
+TileLayer:
+https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png  
+MaxZoom: 19  
+Attribution: "© OpenStreetMap contributors"
+
+---
+
+## === GENERATION RULES ===
+Kai vartotojas prašo:
+- „sukurti failą" → Cursor turi generuoti arba atnaujinti failą projekto struktūroje
+- „pridėti klausimus" → Cursor turi rašyti į /data/questions.json
+- „pataisyti admin formą" → keisti tik AdminForm.tsx
+- „sukurti API" → modificaruoti index.js
+
+### SVARBU:
+- Cursor neturi ištrinti ar perrašyti viso projekto be aiškios komandos
+- Cursor turi laikytis duomenų struktūros ir neįterpti savavališkų laukų
+- Klausimai turi būti generuojami su realiomis koordinatėmis
+
+---
+
+## === QUESTION GENERATION RULES ===
+Kai prašoma generuoti klausimus:
+- Generuoti 20 klausimų kiekvienai kategorijai ir kiekvienam žemynui
+- Kiekvienas klausimas turi turėti ID formatu:
+  {continent-short}-{category-short}-{slug}
+  pvz.: afr-mnt-kilimanjaro
+- Koordinatės privalo būti teisingos arba bent jau tinkamo tikslumo
+- Jei objektas yra didelis (pvz. Sahara) → naudoti poligoną
+- Jei objektas yra taškinis (pvz. sostinė) → naudoti point
+
+---
+
+## === LINTING RULES ===
+- TypeScript turi kompiliuotis be klaidų
+- JSX turi būti valymamas (propai, dependency arrays ir t. t.)
+- Atstumų ir polygon algoritmai laikomi /src/lib/geo.ts
+
+---
+
+## === END OF RULES ===

@@ -1,0 +1,80 @@
+---
+description: Tech stack rules for GeoQuiz project
+alwaysApply: true
+---
+
+# Tech Stack Rules
+
+## Frontend Stack
+
+- **Vite** - Build tool and dev server
+- **React 18+** - UI library
+- **TypeScript** - Type safety
+- **Leaflet** - Interactive maps
+- **OpenStreetMap tiles** - Free map tiles (https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png)
+
+## Backend Stack
+
+- **Express.js** - REST API server
+- **Node.js** - Runtime
+- **JSON file storage** - Simple data persistence (/data/questions.json)
+
+## Project Structure
+
+```
+/
+├── server/           # Express API
+│   └── index.js     # Main server file
+├── src/             # React frontend
+│   ├── components/  # React components
+│   ├── hooks/       # Custom React hooks
+│   ├── lib/         # Utility functions
+│   └── types.ts     # TypeScript types
+├── data/            # JSON data storage
+│   └── questions.json
+└── dist/            # Vite build output
+```
+
+## Development Setup
+
+- **Dev mode**: Run Express (port 3001) and Vite (port 5173) simultaneously
+- **Vite proxy**: `/api/*` → `http://localhost:3001`
+- **Build**: Vite builds to `/dist`, Express serves static files
+
+## TypeScript Rules
+
+- Strict mode enabled
+- All files must have proper types
+- Use interfaces for data models
+- JSDoc comments for complex functions
+
+## React Rules
+
+- Functional components only
+- Custom hooks for state logic
+- Props properly typed
+- Accessibility (aria-labels) required
+- Mobile-first approach
+
+## Leaflet Rules
+
+- OSM tile layer with proper attribution
+- Max zoom: 19
+- Offline-friendly error handling
+- Click handlers for map interaction
+- Marker and geometry visualization
+
+## Express API Rules
+
+- RESTful endpoints
+- JSON responses
+- Error handling middleware
+- CORS for local development
+- File-based storage (JSON)
+
+## Code Quality
+
+- ESLint + Prettier configured
+- Lithuanian comments in code
+- Lithuanian UI text
+- Clean, testable code structure
